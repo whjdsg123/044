@@ -68,6 +68,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'reviews.context_processors.blind_review_context',
             ],
         },
     },
@@ -141,3 +142,29 @@ AUTH_USER_MODEL = 'accounts.User'
 LOGIN_REDIRECT_URL = 'dashboard'
 LOGIN_URL = 'login'
 LOGOUT_REDIRECT_URL = 'login'
+
+# Email Configuration
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_USE_SSL = False
+EMAIL_HOST_USER = ''
+EMAIL_HOST_PASSWORD = ''
+DEFAULT_FROM_EMAIL = 'no-reply@conference-system.com'
+
+# Fallback to console backend for development
+if DEBUG:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# Conference System Settings
+CONFERENCE_SYSTEM_NAME = '学术会议论文审稿系统'
+CONFERENCE_SYSTEM_URL = 'http://localhost:8000'
+
+# PDF Preview Settings
+PDF_PREVIEW_ENABLED = True
+MAX_FILE_SIZE_MB = 50
+
+# Review Settings
+MIN_REVIEWERS_PER_PAPER = 2
+MAX_REVIEWERS_PER_PAPER = 5

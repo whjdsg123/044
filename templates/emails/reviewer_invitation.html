@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>审稿邀请 - {{ system_name }}</title>
+    <style>
+        body { font-family: 'Arial', 'Microsoft YaHei', sans-serif; background-color: #f5f5f5; margin: 0; padding: 0; }
+        .email-wrapper { max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; }
+        .email-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 25px 30px; }
+        .email-header h1 { margin: 0; font-size: 24px; font-weight: 600; }
+        .email-content { padding: 30px; line-height: 1.6; color: #333333; }
+        .email-content h2 { color: #1e3c72; font-size: 20px; margin-top: 0; }
+        .email-content p { margin: 15px 0; }
+        .button { display: inline-block; padding: 12px 30px; background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); color: white; text-decoration: none; border-radius: 5px; font-weight: 600; margin: 10px 0; }
+        .button.decline { background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%); }
+        .button.secondary { background: #f0f0f0; color: #333; }
+        .info-box { background-color: #e8f4fd; border-left: 4px solid #2196F3; padding: 15px 20px; margin: 20px 0; }
+        .warning-box { background-color: #fff3e0; border-left: 4px solid #ff9800; padding: 15px 20px; margin: 20px 0; }
+        .divider { border-top: 1px solid #e0e0e0; margin: 25px 0; }
+        .deadline-badge { display: inline-block; background-color: #ff5722; color: white; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+        .paper-info { background-color: #fafafa; border: 1px solid #e0e0e0; padding: 20px; margin: 15px 0; border-radius: 4px; }
+        .paper-info h4 { margin: 0 0 10px 0; color: #1e3c72; }
+        .paper-info p { margin: 5px 0; font-size: 14px; }
+        .email-footer { background-color: #f5f5f5; padding: 20px 30px; color: #666666; font-size: 12px; text-align: center; }
+        .email-footer a { color: #2a5298; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="email-wrapper">
+        <div class="email-header">
+            <h1>{{ conference_short }} - 审稿邀请</h1>
+        </div>
+        
+        <div class="email-content">
+            <h2>尊敬的 {{ reviewer_name }} 老师：</h2>
+            
+            <p>您好！您已被邀请为 <strong>{{ conference_name }}</strong> 会议的论文审稿人。</p>
+            
+            <div class="paper-info">
+                <h4>论文信息</h4>
+                {% if is_blind_review %}
+                <p><strong>盲审模式：</strong>作者信息已隐藏</p>
+                {% endif %}
+                <p><strong>论文标题：</strong>{{ paper_title }}</p>
+                <p><strong>论文编号：</strong>#{{ paper_id }}</p>
+            </div>
+            
+            <div class="info-box">
+                <h4 style="margin:0 0 10px 0; color: #1976D2;">重要信息</h4>
+                <p><strong>会议：</strong>{{ conference_name }} ({{ conference_short }})</p>
+                <p><strong>审稿截止日期：</strong>{{ review_deadline|date:"Y年m月d日 H:i" }} <span class="deadline-badge">请按时完成</span></p>
+            </div>
+            
+            <p>请仔细阅读论文，并根据审稿模板进行评分和撰写意见。您的专业意见对论文质量的提升至关重要。</p>
+            
+            <div class="warning-box">
+                <strong>利益冲突声明：</strong>如果您与论文作者存在以下情况之一，请拒绝此邀请：
+                <ul>
+                    <li>同一机构任职</li>
+                    <li>近五年内有合作研究</li>
+                    <li>存在师生关系或亲属关系</li>
+                    <li>其他可能影响客观评审的利益关系</li>
+                </ul>
+            </div>
+            
+            <p>请点击以下按钮选择是否接受此审稿邀请：</p>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <a href="{{ accept_url }}" class="button">接受邀请</a>
+                &nbsp;&nbsp;&nbsp;
+                <a href="{{ decline_url }}" class="button decline">拒绝邀请</a>
+            </div>
+            
+            <p style="font-size: 12px; color: #666;">
+                如果按钮无法点击，请复制以下链接到浏览器：<br>
+                接受：<span style="word-break: break-all;">{{ accept_url }}</span><br>
+                拒绝：<span style="word-break: break-all;">{{ decline_url }}</span>
+            </p>
+            
+            <div class="divider"></div>
+            
+            <p>您也可以登录系统查看详情：</p>
+            <p style="text-align: center;">
+                <a href="{{ dashboard_url }}" class="button secondary">登录系统</a>
+            </p>
+        </div>
+        
+        <div class="email-footer">
+            <p>此邮件由 {{ system_name }} 自动发送，请勿直接回复。</p>
+            <p>
+                如需帮助，请访问 <a href="{{ system_url }}">{{ system_url }}</a>
+            </p>
+            <p>&copy; {{ current_year }} {{ system_name }}. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

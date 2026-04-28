@@ -2,6 +2,8 @@ import os
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.conf import settings
+from django.utils import timezone
+from django.core.exceptions import ValidationError
 
 from conferences.models import Conference
 
@@ -12,6 +14,40 @@ def paper_upload_path(instance, filename):
     if hasattr(instance, 'paper'):
         return f'papers/{instance.paper.conference.short_name}/{instance.paper.id}/version_{instance.version_number}.{ext}'
     return f'papers/temp/{filename}'
+
+
+def final_version_upload_path(instance, filename):
+    """Generate upload path for final version PDFs."""
+    ext = filename.split('.')[-1]
+    return f'papers/{instance.conference.short_name}/{instance.id}/final_version.{ext}'
+
+
+def validate_submission_deadline(conference):
+    """
+    Validate if submission is allowed for a conference.
+    
+    Args:
+        conference: Conference object
+    
+    Raises:
+        ValidationError: If submission deadline has passed
+    """
+    if not conference.is_submission_open:
+        now = timezone.now()
+        if now >= conference.submission_deadline:
+            raise ValidationError(
+                _('投稿截止日期已过，无法提交或更新论文。'),
+                code='submission_deadline_passed'
+            )
+        if conference.status not in [
+            Conference.Status.PLANNING,
+            Conference.Status.SUBMISSION_OPEN
+        ]:
+            raise ValidationError(
+                _('当前会议状态不允许投稿。'),
+                code='invalid_conference_status'
+            )
+    return True
 
 
 class Paper(models.Model):
@@ -84,6 +120,21 @@ class Paper(models.Model):
         blank=True,
         verbose_name=_('提交时间')
     )
+    final_version_pdf = models.FileField(
+        upload_to=final_version_upload_path,
+        null=True,
+        blank=True,
+        verbose_name=_('终稿PDF')
+    )
+    final_version_submitted_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_('终稿提交时间')
+    )
+    final_version_notes = models.TextField(
+        blank=True,
+        verbose_name=_('终稿说明')
+    )
 
     class Meta:
         verbose_name = _('论文')
@@ -113,6 +164,28 @@ class Paper(models.Model):
         if self.keywords:
             return [k.strip() for k in self.keywords.split(',') if k.strip()]
         return []
+
+    @property
+    def can_submit_final_version(self):
+        """Check if final version can be submitted."""
+        if self.status in [
+            self.Status.ACCEPTED,
+            self.Status.ACCEPTED_WITH_MINOR,
+            self.Status.ACCEPTED_WITH_MAJOR
+        ]:
+            if hasattr(self, 'decision'):
+                decision = self.decision
+                if decision.final_version_deadline:
+                    now = timezone.now()
+                    return now <= decision.final_version_deadline
+                return True
+        return False
+
+    def clean(self):
+        """Validate paper submission before saving."""
+        super().clean()
+        if self.pk and not self.can_submit_final_version:
+            pass
 
     def is_editable(self):
         """Check if the paper can be edited (before submission deadline and not under review)."""

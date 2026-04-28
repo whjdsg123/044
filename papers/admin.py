@@ -36,11 +36,14 @@ class PaperAdmin(admin.ModelAdmin):
     
     list_display = [
         'title', 'conference', 'status', 'corresponding_author',
-        'version_count', 'submitted_at', 'created_at'
+        'version_count', 'has_final_version', 'submitted_at', 'created_at'
     ]
     list_filter = ['status', 'conference', AuthorFilter, 'created_at']
     search_fields = ['title', 'abstract', 'keywords']
-    readonly_fields = ['created_at', 'updated_at', 'submitted_at']
+    readonly_fields = [
+        'created_at', 'updated_at', 'submitted_at',
+        'final_version_submitted_at'
+    ]
     filter_horizontal = ['authors']
     date_hierarchy = 'created_at'
     inlines = [PaperVersionInline]
@@ -55,10 +58,19 @@ class PaperAdmin(admin.ModelAdmin):
         (_('状态信息'), {
             'fields': ('status',)
         }),
+        (_('终稿信息'), {
+            'fields': ('final_version_pdf', 'final_version_notes', 'final_version_submitted_at'),
+            'classes': ('collapse',),
+        }),
         (_('系统信息'), {
             'fields': ('created_at', 'updated_at', 'submitted_at')
         }),
     )
+    
+    def has_final_version(self, obj):
+        return obj.final_version_pdf is not None
+    has_final_version.short_description = _('有终稿')
+    has_final_version.boolean = True
     
     actions = [
         'mark_as_submitted', 'mark_as_under_review', 
